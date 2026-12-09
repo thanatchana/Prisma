@@ -3,8 +3,8 @@
 ### ดูเมนูทั้งหมดหน้าแรก (คาดหวัง 200)
 GET {{host}}/menus?page=1&limit=5
 
-### กรองตามร้านและราคาสูงสุดพร้อมกัน (คาดหวัง 200)
-GET {{host}}/menus?shop=เบตง&maxPrice=50
+### กรองตาม category ร้าน และราคาสูงสุด (คาดหวัง 200)
+GET {{host}}/menus?category=rice&shop=เบตง&maxPrice=50
 
 ### ค้นหาจากชื่ออาหารและชื่อร้าน (คาดหวัง 200)
 GET {{host}}/menus/search?q=ต้มยำ
@@ -49,3 +49,70 @@ Content-Type: application/json
 
 ### [ไม่พบข้อมูล] อ่านรหัส 99 (คาดหวัง 404)
 GET {{host}}/menus/99
+
+### ดูเมนูรหัส 1 (คาดหวัง 200)
+GET {{host}}/menus/1
+
+### [ข้อมูลผิด 3] maxPrice ไม่ใช่จำนวนเต็ม (คาดหวัง 400)
+GET {{host}}/menus?maxPrice=12.5
+
+### [ข้อมูลผิด 4] category ที่ไม่รู้จัก (คาดหวัง 400)
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "เมนูทดสอบ",
+  "shop": "ร้านทดสอบ",
+  "category": "snack",
+  "price": 50,
+  "spicyLevel": 0
+}
+
+### [ข้อมูลผิด 5] เครื่องดื่มมี spicyLevel มากกว่า 0 (คาดหวัง 400)
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "ชาเผ็ด",
+  "shop": "ร้านทดสอบ",
+  "category": "drink",
+  "price": 50,
+  "spicyLevel": 1
+}
+
+### [ข้อมูลผิด 6] shop ว่างหลัง trim (คาดหวัง 400)
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "เมนูทดสอบ",
+  "shop": "  ",
+  "category": "rice",
+  "price": 50,
+  "spicyLevel": 0
+}
+
+### [ข้อมูลผิด 7] พยายามกำหนด id เอง (คาดหวัง 400)
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "id": 1,
+  "name": "เมนูทดสอบ",
+  "shop": "ร้านทดสอบ",
+  "category": "rice",
+  "price": 50,
+  "spicyLevel": 0
+}
+
+### [ข้อมูลผิด 8] PATCH ด้วย Body ว่าง (คาดหวัง 400)
+PATCH {{host}}/menus/1
+Content-Type: application/json
+
+{}
+
+### [ข้อมูลผิด 9] เพิ่มความเผ็ดให้เครื่องดื่ม (คาดหวัง 400)
+PATCH {{host}}/menus/7
+Content-Type: application/json
+
+{ "spicyLevel": 1 }

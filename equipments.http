@@ -3,8 +3,8 @@
 ### 1. ดูรายการทั้งหมดพร้อมแบ่งหน้า (คาดหวัง 200)
 GET {{host}}/equipments?page=1&limit=5
 
-### 2. กรอง type และ status พร้อมกัน (คาดหวัง 200)
-GET {{host}}/equipments?type=laptop&status=available
+### 2. กรอง category และ status ตามใบงาน (คาดหวัง 200)
+GET {{host}}/equipments?category=laptop&status=available
 
 ### 3. ค้นหาจากชื่ออุปกรณ์แบบไม่แยกตัวพิมพ์เล็ก/ใหญ่ (คาดหวัง 200)
 GET {{host}}/equipments/search?q=sony
@@ -18,7 +18,7 @@ Content-Type: application/json
 
 {
   "name": "Logitech Rally Bar",
-  "type": "camera",
+  "category": "camera",
   "status": "available",
   "pricePerDay": 900,
   "year": 2567
@@ -56,3 +56,58 @@ Content-Type: application/json
 
 ### 11. [ไม่พบข้อมูล] อ่านรหัสที่ไม่มีอยู่จริง (คาดหวัง 404)
 GET {{host}}/equipments/99
+
+### ดูอุปกรณ์รหัส 1 (คาดหวัง 200)
+GET {{host}}/equipments/1
+
+### [ข้อมูลผิด 4] page เป็นศูนย์ (คาดหวัง 400)
+GET {{host}}/equipments?page=0
+
+### [ข้อมูลผิด 5] ชื่อว่างหลัง trim (คาดหวัง 400)
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "   ",
+  "type": "camera",
+  "status": "available",
+  "pricePerDay": 100,
+  "year": 2567
+}
+
+### [ข้อมูลผิด 6] อุปกรณ์กำลังซ่อมแต่ตั้งราคา (คาดหวัง 400)
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "อุปกรณ์ซ่อม",
+  "type": "laptop",
+  "status": "repair",
+  "pricePerDay": 100,
+  "year": 2567
+}
+
+### [ข้อมูลผิด 7] พยายามกำหนด id เอง (คาดหวัง 400)
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "id": 1,
+  "name": "Laptop",
+  "type": "laptop",
+  "status": "available",
+  "pricePerDay": 100,
+  "year": 2567
+}
+
+### [ข้อมูลผิด 8] PATCH ด้วย Body ว่าง (คาดหวัง 400)
+PATCH {{host}}/equipments/1
+Content-Type: application/json
+
+{}
+
+### [ข้อมูลผิด 9] เปลี่ยนราคาอุปกรณ์ที่กำลังซ่อม (คาดหวัง 400)
+PATCH {{host}}/equipments/8
+Content-Type: application/json
+
+{ "pricePerDay": 100 }

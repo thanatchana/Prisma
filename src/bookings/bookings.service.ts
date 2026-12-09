@@ -1,5 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { parseWithZod } from '../common/pipes/zod-validation.pipe.js';
 import { Booking, bookings, RoomCode } from './bookings.data.js';
+import { CreateBookingSchema } from './schemas/booking.schema.js';
 
 @Injectable()
 export class BookingsService {
@@ -36,9 +38,7 @@ export class BookingsService {
 
   search(keyword: string): Booking[] {
     const k = keyword.toLowerCase();
-    return this.items.filter((item) =>
-      item.bookedBy.toLowerCase().includes(k),
-    );
+    return this.items.filter((item) => item.bookedBy.toLowerCase().includes(k));
   }
 
   findOne(id: number): Booking {
@@ -57,7 +57,14 @@ export class BookingsService {
 
   update(id: number, changes: Partial<Omit<Booking, 'id'>>): Booking {
     const item = this.findOne(id);
-    Object.assign(item, changes);
+    const validated = parseWithZod(CreateBookingSchema, {
+      room: changes.room ?? item.room,
+      bookedBy: changes.bookedBy ?? item.bookedBy,
+      date: changes.date ?? item.date,
+      startHour: changes.startHour ?? item.startHour,
+      hours: changes.hours ?? item.hours,
+    });
+    Object.assign(item, validated);
     return item;
   }
 

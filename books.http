@@ -9,11 +9,12 @@ GET {{host}}/books?category=programming
 ### ค้นหาจากคำสำคัญ (คาดหวัง 200)
 GET {{host}}/books/search?q=ฐานข้อมูล
 
-### สร้างรายการใหม่ (คาดหวัง 201)
+### ส่ง id=1 มาด้วย แต่ระบบกำหนด id ใหม่เป็น 11 (คาดหวัง 201)
 POST {{host}}/books
 Content-Type: application/json
 
 {
+  "id": 1,
   "title": "วิศวกรรมซอฟต์แวร์",
   "author": "สิรินทร์ ใจงาม",
   "category": "programming",
@@ -39,5 +40,39 @@ GET {{host}}/books?page=0
 ### กรณีส่งค่า limit เกินเพดาน (คาดหวัง 400)
 GET {{host}}/books?limit=100
 
+### ดูหนังสือรหัส 3 (คาดหวัง 200)
+GET {{host}}/books/3
+
+### [ข้อมูลผิด 3] category ไม่อยู่ในรายการ (คาดหวัง 400)
+GET {{host}}/books?category=unknown
+
+### [ข้อมูลผิด 4] คำค้นว่างหลังตัดช่องว่าง (คาดหวัง 400)
+GET {{host}}/books/search?q=
+
+### [ข้อมูลผิด 5] ไม่ส่ง title และ price ติดลบ (คาดหวัง 400)
+POST {{host}}/books
+Content-Type: application/json
+
+{
+  "author": "ผู้ทดสอบ",
+  "category": "programming",
+  "price": -1,
+  "year": 2567
+}
+
+### [ข้อมูลผิด 6] Route Parameter ไม่ใช่จำนวนเต็ม (คาดหวัง 400)
+GET {{host}}/books/abc
+
+### [ข้อมูลผิด 7] PATCH ด้วย Body ว่าง (คาดหวัง 400)
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{}
+
+### [ข้อมูลผิด 8] PATCH ด้วย field ที่ไม่รู้จัก (คาดหวัง 400)
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{ "id": 99 }
 
 

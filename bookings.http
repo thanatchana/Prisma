@@ -49,3 +49,61 @@ Content-Type: application/json
 
 ### [ไม่พบข้อมูล] อ่านรหัส 99 (คาดหวัง 404)
 GET {{host}}/bookings/99
+
+### ดูรายการจองรหัส 1 (คาดหวัง 200)
+GET {{host}}/bookings/1
+
+### [ข้อมูลผิด 3] วันที่รูปแบบถูกแต่ไม่มีจริง (คาดหวัง 400)
+GET {{host}}/bookings?date=2026-02-31
+
+### [ข้อมูลผิด 4] ห้องที่ไม่มีในรายการ (คาดหวัง 400)
+GET {{host}}/bookings?room=R999
+
+### [ข้อมูลผิด 5] เวลาสิ้นสุดเกิน 20:00 (คาดหวัง 400)
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R301",
+  "bookedBy": "ผู้จองทดสอบ",
+  "date": "2026-12-12",
+  "startHour": 18,
+  "hours": 4
+}
+
+### [ข้อมูลผิด 6] bookedBy ว่างหลัง trim (คาดหวัง 400)
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R301",
+  "bookedBy": "  ",
+  "date": "2026-12-12",
+  "startHour": 10,
+  "hours": 2
+}
+
+### [ข้อมูลผิด 7] พยายามกำหนด id เอง (คาดหวัง 400)
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "id": 1,
+  "room": "R301",
+  "bookedBy": "ผู้จองทดสอบ",
+  "date": "2026-12-12",
+  "startHour": 10,
+  "hours": 2
+}
+
+### [ข้อมูลผิด 8] PATCH ด้วย Body ว่าง (คาดหวัง 400)
+PATCH {{host}}/bookings/1
+Content-Type: application/json
+
+{}
+
+### [ข้อมูลผิด 9] เปลี่ยนเวลาแล้วเกิน 20:00 (คาดหวัง 400)
+PATCH {{host}}/bookings/5
+Content-Type: application/json
+
+{ "startHour": 18 }

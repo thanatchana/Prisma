@@ -1,5 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Menu, menus } from './menus.data.js';
+import { parseWithZod } from '../common/pipes/zod-validation.pipe.js';
+import { Menu, MenuCategory, menus } from './menus.data.js';
+import { CreateMenuSchema } from './schemas/menu.schema.js';
 
 @Injectable()
 export class MenusService {
@@ -7,12 +9,17 @@ export class MenusService {
   private nextId = 11;
 
   findAll(
+    category: MenuCategory | undefined,
     shop: string | undefined,
     maxPrice: number | undefined,
     page: number,
     limit: number,
   ) {
     let filtered = this.items;
+
+    if (category) {
+      filtered = filtered.filter((item) => item.category === category);
+    }
 
     if (shop !== undefined && shop.trim() !== '') {
       const s = shop.trim().toLowerCase();
@@ -59,7 +66,14 @@ export class MenusService {
 
   update(id: number, changes: Partial<Omit<Menu, 'id'>>): Menu {
     const item = this.findOne(id);
-    Object.assign(item, changes);
+    const validated = parseWithZod(CreateMenuSchema, {
+      name: changes.name ?? item.name,
+      shop: changes.shop ?? item.shop,
+      category: changes.category ?? item.category,
+      price: changes.price ?? item.price,
+      spicyLevel: changes.spicyLevel ?? item.spicyLevel,
+    });
+    Object.assign(item, validated);
     return item;
   }
 

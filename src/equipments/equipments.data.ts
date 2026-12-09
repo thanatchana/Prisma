@@ -18,7 +18,7 @@ export const equipments: Equipment[] = [
   { id: 5, name: 'ThinkPad X1 Carbon', type: 'laptop', status: 'available', pricePerDay: 650, year: 2565 },
   { id: 6, name: 'MacBook Air M2', type: 'laptop', status: 'borrowed', pricePerDay: 850, year: 2566 },
   { id: 7, name: 'Dell Latitude 5440', type: 'laptop', status: 'available', pricePerDay: 550, year: 2566 },
-  { id: 8, name: 'ASUS ProArt StudioBook', type: 'laptop', status: 'repair', pricePerDay: 1100, year: 2567 },
+  { id: 8, name: 'ASUS ProArt StudioBook', type: 'laptop', status: 'repair', pricePerDay: 0, year: 2567 },
   { id: 9, name: 'Arduino Uno Kit', type: 'sensor', status: 'available', pricePerDay: 120, year: 2564 },
   { id: 10, name: 'Epson EB-X51', type: 'projector', status: 'available', pricePerDay: 450, year: 2565 },
 ];

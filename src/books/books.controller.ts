@@ -1,51 +1,35 @@
 import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  HttpCode,
-  Param,
-  ParseIntPipe,
-  Patch,
-  Post,
-  Query,
+  Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query,
 } from '@nestjs/common';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
-import {
-  CreateBookSchema,
-  QueryBooksSchema,
-  SearchBooksSchema,
-  UpdateBookSchema,
-  type CreateBookDto,
-  type QueryBooksDto,
-  type SearchBooksDto,
-  type UpdateBookDto,
-} from './schemas/book.schema.js';
 import { BooksService } from './books.service.js';
+import {
+  BookIdSchema, CreateBookSchema, QueryBooksSchema,
+  SearchBooksSchema, UpdateBookSchema,
+  type BookIdDto, type CreateBookDto, type QueryBooksDto,
+  type SearchBooksDto, type UpdateBookDto,
+} from './schemas/book.schema.js';
 
 @Controller({ path: 'books', version: '1' })
 export class BooksController {
-  constructor(private readonly booksService: BooksService) {}
+  constructor(private readonly booksService: BooksService) { }
 
   @Get()
-  findAll(
-    @Query(new ZodValidationPipe(QueryBooksSchema)) query: QueryBooksDto,
-  ) {
-    return this.booksService.findAll(query.category, query.page, query.limit);
+  findAll(@Query(new ZodValidationPipe(QueryBooksSchema)) query: QueryBooksDto) {
+    return this.booksService.findAll(query);
   }
 
   @Get('search')
-  search(
-    @Query(new ZodValidationPipe(SearchBooksSchema)) query: SearchBooksDto,
+  async search(
+    @Query(new ZodValidationPipe(SearchBooksSchema)) { q }: SearchBooksDto,
   ) {
-    return { data: this.booksService.search(query.q) };
+    return { data: await this.booksService.search(q) };
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number) {
+  findOne(@Param(new ZodValidationPipe(BookIdSchema)) { id }: BookIdDto) {
     return this.booksService.findOne(id);
   }
-
   @Post()
   create(@Body(new ZodValidationPipe(CreateBookSchema)) dto: CreateBookDto) {
     return this.booksService.create(dto);
@@ -53,7 +37,7 @@ export class BooksController {
 
   @Patch(':id')
   update(
-    @Param('id', ParseIntPipe) id: number,
+    @Param(new ZodValidationPipe(BookIdSchema)) { id }: BookIdDto,
     @Body(new ZodValidationPipe(UpdateBookSchema)) dto: UpdateBookDto,
   ) {
     return this.booksService.update(id, dto);
@@ -61,7 +45,9 @@ export class BooksController {
 
   @Delete(':id')
   @HttpCode(204)
-  remove(@Param('id', ParseIntPipe) id: number): void {
-    this.booksService.remove(id);
+  async remove(
+    @Param(new ZodValidationPipe(BookIdSchema)) { id }: BookIdDto,
+  ): Promise<void> {
+    await this.booksService.remove(id);
   }
 }

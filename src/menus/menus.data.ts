@@ -2,6 +2,7 @@ export type MenuCategory = 'rice' | 'noodle' | 'drink' | 'dessert';
 
 export type Menu = {
   id: number;
+  sku?: string;
   name: string;
   shop: string;
   category: MenuCategory;

@@ -8,6 +8,7 @@ async function bootstrap() {
   z.config(z.locales.th());
   const app = await NestFactory.create(AppModule);
   app.enableVersioning({ type: VersioningType.URI });
+  app.enableShutdownHooks();
   await app.listen(3000);
 }
 void bootstrap();

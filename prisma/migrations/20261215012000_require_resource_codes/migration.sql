@@ -1,0 +1,3 @@
+ALTER TABLE `equipment` MODIFY `assetCode` VARCHAR(20) NOT NULL;
+ALTER TABLE `menus` MODIFY `sku` VARCHAR(20) NOT NULL;
+ALTER TABLE `bookings` MODIFY `bookingCode` VARCHAR(20) NOT NULL;

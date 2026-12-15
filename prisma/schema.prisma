@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Book {
+  id        Int      @id @default(autoincrement())
+  title     String   @db.VarChar(150)
+  author    String   @db.VarChar(100)
+  category  String   @db.VarChar(30)
+  price     Decimal  @db.Decimal(10, 2)
+  year      Int
+  isbn      String?  @unique @db.VarChar(17)
+  stock     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@map("books")
+}
+
+model Equipment {
+  id          Int     @id @default(autoincrement())
+  name        String  @db.VarChar(120)
+  assetCode   String  @unique @db.VarChar(20)
+  category    String  @db.VarChar(30)
+  type        String  @db.VarChar(30)
+  status      String  @default("available") @db.VarChar(20)
+  pricePerDay Decimal @db.Decimal(10, 2)
+  stock       Int     @default(0)
+  year        Int
+
+  @@map("equipment")
+}
+
+model Menu {
+  id         Int     @id @default(autoincrement())
+  name       String  @db.VarChar(120)
+  sku        String  @unique @db.VarChar(20)
+  shop       String  @db.VarChar(60)
+  category   String  @db.VarChar(30)
+  price      Decimal @db.Decimal(10, 2)
+  spicyLevel Int
+
+  @@map("menus")
+}
+
+model Booking {
+  id         Int      @id @default(autoincrement())
+  room       String   @db.VarChar(20)
+  bookingCode String  @unique @db.VarChar(20)
+  bookedBy   String   @db.VarChar(100)
+  date       DateTime @db.Date
+  startHour  Int
+  hours      Int
+
+  @@map("bookings")
+}

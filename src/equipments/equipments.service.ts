@@ -1,79 +1,101 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { parseWithZod } from '../common/pipes/zod-validation.pipe.js';
 import {
-  Equipment,
-  EquipmentStatus,
-  EquipmentType,
-  equipments,
-} from './equipments.data.js';
-import { CreateEquipmentSchema } from './schemas/equipment.schema.js';
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { mapPrismaError } from '../common/prisma-error.js';
+import type { Equipment } from './equipments.data.js';
+import type {
+  CreateEquipmentDto,
+  QueryEquipmentsDto,
+  UpdateEquipmentDto,
+} from './schemas/equipment.schema.js';
 
 @Injectable()
 export class EquipmentsService {
-  private items: Equipment[] = [...equipments];
-  private nextId = 11;
+  constructor(private readonly prisma: PrismaService) {}
 
-  findAll(
-    type: EquipmentType | undefined,
-    status: EquipmentStatus | undefined,
-    page: number,
-    limit: number,
-  ) {
-    let filtered = this.items;
-
-    if (type) {
-      filtered = filtered.filter((item) => item.type === type);
-    }
-    if (status) {
-      filtered = filtered.filter((item) => item.status === status);
-    }
-
-    const start = (page - 1) * limit;
+  async findAll({ category, type, status, page, limit }: QueryEquipmentsDto) {
+    const where = {
+      ...(category || type ? { category: category ?? type } : {}),
+      ...(status ? { status } : {}),
+    };
+    const [total, rows] = await this.prisma.$transaction([
+      this.prisma.equipment.count({ where }),
+      this.prisma.equipment.findMany({
+        where, skip: (page - 1) * limit, take: limit, orderBy: { id: 'asc' },
+      }),
+    ]);
     return {
-      data: filtered.slice(start, start + limit),
-      meta: {
-        page,
-        limit,
-        total: filtered.length,
-        totalPages: Math.ceil(filtered.length / limit),
-      },
+      data: rows.map((row) => this.toResponse(row)),
+      meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
     };
   }
 
-  search(keyword: string): Equipment[] {
-    const k = keyword.toLowerCase();
-    return this.items.filter((item) => item.name.toLowerCase().includes(k));
-  }
-
-  findOne(id: number): Equipment {
-    const item = this.items.find((e) => e.id === id);
-    if (!item) {
-      throw new NotFoundException(`ไม่พบอุปกรณ์รหัส ${id}`);
-    }
-    return item;
-  }
-
-  create(input: Omit<Equipment, 'id'>): Equipment {
-    const newItem: Equipment = { id: this.nextId++, ...input };
-    this.items.push(newItem);
-    return newItem;
-  }
-
-  update(id: number, changes: Partial<Omit<Equipment, 'id'>>): Equipment {
-    const item = this.findOne(id);
-    const validated = parseWithZod(CreateEquipmentSchema, {
-      name: changes.name ?? item.name,
-      type: changes.type ?? item.type,
-      status: changes.status ?? item.status,
-      pricePerDay: changes.pricePerDay ?? item.pricePerDay,
-      year: changes.year ?? item.year,
+  async search(keyword: string): Promise<Equipment[]> {
+    const rows = await this.prisma.equipment.findMany({
+      where: { name: { contains: keyword } }, orderBy: { id: 'asc' },
     });
-    Object.assign(item, validated);
-    return item;
+    return rows.map((row) => this.toResponse(row));
   }
 
-  remove(id: number): void {
-    const item = this.findOne(id);
-    this.items.splice(this.items.indexOf(item), 1);
+  async findOne(id: number): Promise<Equipment> {
+    const row = await this.prisma.equipment.findUnique({ where: { id } });
+    if (!row) throw new NotFoundException(`ไม่พบอุปกรณ์รหัส ${id}`);
+    return this.toResponse(row);
+  }
+
+  async create(input: CreateEquipmentDto): Promise<Equipment> {
+    try {
+      const { type, ...data } = input;
+      return this.toResponse(await this.prisma.equipment.create({
+        data: { ...data, category: type, type },
+      }));
+    } catch (error) {
+      throw mapPrismaError(error, 'ไม่พบอุปกรณ์');
+    }
+  }
+
+  async update(id: number, changes: UpdateEquipmentDto): Promise<Equipment> {
+    try {
+      const { type, ...data } = changes;
+      return this.toResponse(await this.prisma.equipment.update({
+        where: { id }, data: { ...data, ...(type ? { type, category: type } : {}) },
+      }));
+    } catch (error) {
+      throw mapPrismaError(error, `ไม่พบอุปกรณ์รหัส ${id}`);
+    }
+  }
+
+  async borrow(id: number): Promise<Equipment> {
+    const result = await this.prisma.equipment.updateMany({
+      where: { id, stock: { gt: 0 } }, data: { stock: { decrement: 1 }, status: 'borrowed' },
+    });
+    if (result.count === 0) {
+      const row = await this.prisma.equipment.findUnique({ where: { id } });
+      if (!row) throw new NotFoundException(`ไม่พบอุปกรณ์รหัส ${id}`);
+      throw new BadRequestException({
+        statusCode: 400, message: 'อุปกรณ์ไม่มีคงเหลือ',
+        errors: [{ field: 'stock', message: 'ไม่สามารถยืมอุปกรณ์ที่มี stock เป็น 0 ได้' }],
+      });
+    }
+    return this.findOne(id);
+  }
+
+  async remove(id: number): Promise<void> {
+    try { await this.prisma.equipment.delete({ where: { id } }); }
+    catch (error) { throw mapPrismaError(error, `ไม่พบอุปกรณ์รหัส ${id}`); }
+  }
+
+  private toResponse(row: {
+    id: number; name: string; assetCode: string; type: string; status: string;
+    pricePerDay: { toNumber(): number }; year: number;
+  }): Equipment {
+    return {
+      id: row.id, name: row.name, assetCode: row.assetCode,
+      type: row.type as Equipment['type'], status: row.status as Equipment['status'],
+      pricePerDay: row.pricePerDay.toNumber(), year: row.year,
+    };
   }
 }

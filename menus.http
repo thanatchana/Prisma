@@ -15,10 +15,24 @@ Content-Type: application/json
 
 {
   "name": "ข้าวหมูแดงหมูกรอบ",
+  "sku": "MN-0011",
   "shop": "ครัวป้าพร",
   "category": "rice",
   "price": 60,
   "spicyLevel": 1
+}
+
+### [ข้อมูลซ้ำ] SKU มีผู้ใช้แล้ว (คาดหวัง 409)
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "เมนูซ้ำ",
+  "sku": "MN-0001",
+  "shop": "ร้านทดสอบ",
+  "category": "rice",
+  "price": 50,
+  "spicyLevel": 0
 }
 
 ### แก้ไขราคาเมนูที่ 1 (คาดหวัง 200)

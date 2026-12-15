@@ -9,9 +9,10 @@ export const MenuCategorySchema = z.enum([
 
 const MenuFields = {
   name: z.string().trim().min(1).max(120),
+  sku: z.string().trim().min(1).max(20),
   shop: z.string().trim().min(1).max(60),
   category: MenuCategorySchema,
-  price: z.number().int().min(10).max(500),
+  price: z.number().min(10).max(500).multipleOf(0.01),
   spicyLevel: z.number().int().min(0).max(5),
 };
 

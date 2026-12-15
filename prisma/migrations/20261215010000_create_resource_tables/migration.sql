@@ -1,0 +1,31 @@
+CREATE TABLE `equipment` (
+  `id` INTEGER NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(120) NOT NULL,
+  `category` VARCHAR(30) NOT NULL,
+  `type` VARCHAR(30) NOT NULL,
+  `status` VARCHAR(20) NOT NULL DEFAULT 'available',
+  `pricePerDay` DECIMAL(10, 2) NOT NULL,
+  `stock` INTEGER NOT NULL DEFAULT 0,
+  `year` INTEGER NOT NULL,
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE `menus` (
+  `id` INTEGER NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(120) NOT NULL,
+  `shop` VARCHAR(60) NOT NULL,
+  `category` VARCHAR(30) NOT NULL,
+  `price` DECIMAL(10, 2) NOT NULL,
+  `spicyLevel` INTEGER NOT NULL,
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE `bookings` (
+  `id` INTEGER NOT NULL AUTO_INCREMENT,
+  `room` VARCHAR(20) NOT NULL,
+  `bookedBy` VARCHAR(100) NOT NULL,
+  `date` DATE NOT NULL,
+  `startHour` INTEGER NOT NULL,
+  `hours` INTEGER NOT NULL,
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

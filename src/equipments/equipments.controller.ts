@@ -32,12 +32,7 @@ export class EquipmentsController {
     @Query(new ZodValidationPipe(QueryEquipmentsSchema))
     query: QueryEquipmentsDto,
   ) {
-    return this.equipmentsService.findAll(
-      query.category ?? query.type,
-      query.status,
-      query.page,
-      query.limit,
-    );
+    return this.equipmentsService.findAll(query);
   }
 
   @Get('search')
@@ -51,6 +46,11 @@ export class EquipmentsController {
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.equipmentsService.findOne(id);
+  }
+
+  @Post(':id/borrow')
+  borrow(@Param('id', ParseIntPipe) id: number) {
+    return this.equipmentsService.borrow(id);
   }
 
   @Post()
@@ -70,7 +70,7 @@ export class EquipmentsController {
 
   @Delete(':id')
   @HttpCode(204)
-  remove(@Param('id', ParseIntPipe) id: number): void {
-    this.equipmentsService.remove(id);
+  async remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    await this.equipmentsService.remove(id);
   }
 }

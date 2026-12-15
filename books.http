@@ -1,78 +1,46 @@
-@host = http://localhost:3000/v1
-
-### อ่านรายการหน้าแรก หน้าละ 3 รายการ (คาดหวัง 200)
-GET {{host}}/books?page=1&limit=3
-
-### กรองหมวดหมู่ programming (คาดหวัง 200)
-GET {{host}}/books?category=programming
-
-### ค้นหาจากคำสำคัญ (คาดหวัง 200)
-GET {{host}}/books/search?q=ฐานข้อมูล
-
-### ส่ง id=1 มาด้วย แต่ระบบกำหนด id ใหม่เป็น 11 (คาดหวัง 201)
-POST {{host}}/books
+@baseUrl = http://localhost:3000/v1/books
+ 
+### แสดงรายการ
+GET {{baseUrl}}?page=1&limit=5
+### ค้นหาจากชื่อเรื่องหรือชื่อผู้แต่ง
+GET {{baseUrl}}/search?q=สถาปัตยกรรม
+ 
+### เพิ่มหนังสือใหม่
+# @name createBook
+POST {{baseUrl}}
 Content-Type: application/json
-
+ 
 {
-  "id": 1,
-  "title": "วิศวกรรมซอฟต์แวร์",
-  "author": "สิรินทร์ ใจงาม",
+  "title": "สถาปัตยกรรมระบบฝั่งเซิร์ฟเวอร์",
+  "author": "อรรถวิท ชังคมานนท์",
   "category": "programming",
-  "price": 440,
-  "year": 2567
+  "price": 450,
+  "year": 2569,
+  "isbn": "9780000000001",
+  "stock": 2
 }
 
-### แก้ราคาหนังสือเล่มที่ 3 (คาดหวัง 200)
-PATCH {{host}}/books/3
-Content-Type: application/json
+### อ่านกลับก่อนและหลังเริ่ม NestJS ใหม่
+GET {{baseUrl}}/{{createBook.response.body.$.id}}
 
-{ "price": 350 }
-
-### ลบหนังสือเล่มที่ 11 (คาดหวัง 204 และไม่มีส่วนเนื้อหา)
-DELETE {{host}}/books/11
-
-### กรณีไม่พบรายการ (คาดหวัง 404)
-GET {{host}}/books/99
-
-### กรณีส่งค่า page ผิด (คาดหวัง 400)
-GET {{host}}/books?page=0
-
-### กรณีส่งค่า limit เกินเพดาน (คาดหวัง 400)
-GET {{host}}/books?limit=100
-
-### ดูหนังสือรหัส 3 (คาดหวัง 200)
-GET {{host}}/books/3
-
-### [ข้อมูลผิด 3] category ไม่อยู่ในรายการ (คาดหวัง 400)
-GET {{host}}/books?category=unknown
-
-### [ข้อมูลผิด 4] คำค้นว่างหลังตัดช่องว่าง (คาดหวัง 400)
-GET {{host}}/books/search?q=
-
-### [ข้อมูลผิด 5] ไม่ส่ง title และ price ติดลบ (คาดหวัง 400)
-POST {{host}}/books
+### [ข้อมูลซ้ำ] ISBN มีผู้ใช้แล้ว (คาดหวัง 409)
+POST {{baseUrl}}
 Content-Type: application/json
 
 {
+  "title": "หนังสือ ISBN ซ้ำ",
   "author": "ผู้ทดสอบ",
   "category": "programming",
-  "price": -1,
-  "year": 2567
+  "price": 100,
+  "year": 2569,
+  "isbn": "9780000000001"
 }
-
-### [ข้อมูลผิด 6] Route Parameter ไม่ใช่จำนวนเต็ม (คาดหวัง 400)
-GET {{host}}/books/abc
-
-### [ข้อมูลผิด 7] PATCH ด้วย Body ว่าง (คาดหวัง 400)
-PATCH {{host}}/books/3
+ 
+### แก้ไขบางเขตข้อมูล
+PATCH {{baseUrl}}/{{createBook.response.body.$.id}}
 Content-Type: application/json
-
-{}
-
-### [ข้อมูลผิด 8] PATCH ด้วย field ที่ไม่รู้จัก (คาดหวัง 400)
-PATCH {{host}}/books/3
-Content-Type: application/json
-
-{ "id": 99 }
-
-
+ 
+{ "price": 460, "stock": 3 }
+ 
+### ลบหลังทดสอบการคงอยู่ของข้อมูล
+DELETE {{baseUrl}}/{{createBook.response.body.$.id}}

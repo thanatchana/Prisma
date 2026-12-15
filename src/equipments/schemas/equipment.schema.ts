@@ -14,10 +14,11 @@ export const EquipmentStatusSchema = z.enum([
 
 const EquipmentFields = {
   name: z.string().trim().min(1).max(120),
+  assetCode: z.string().trim().min(1).max(20),
   type: EquipmentTypeSchema.optional(),
   category: EquipmentTypeSchema.optional(),
   status: EquipmentStatusSchema,
-  pricePerDay: z.number().int().min(0).max(5000),
+  pricePerDay: z.number().min(0).max(5000).multipleOf(0.01),
   year: z.number().int().min(2550).max(2569),
 };
 

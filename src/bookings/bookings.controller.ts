@@ -31,12 +31,7 @@ export class BookingsController {
   findAll(
     @Query(new ZodValidationPipe(QueryBookingsSchema)) query: QueryBookingsDto,
   ) {
-    return this.bookingsService.findAll(
-      query.room,
-      query.date,
-      query.page,
-      query.limit,
-    );
+    return this.bookingsService.findAll(query);
   }
 
   @Get('search')
@@ -69,7 +64,7 @@ export class BookingsController {
 
   @Delete(':id')
   @HttpCode(204)
-  remove(@Param('id', ParseIntPipe) id: number): void {
-    this.bookingsService.remove(id);
+  async remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    await this.bookingsService.remove(id);
   }
 }

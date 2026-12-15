@@ -1,75 +1,74 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { parseWithZod } from '../common/pipes/zod-validation.pipe.js';
-import { Booking, bookings, RoomCode } from './bookings.data.js';
-import { CreateBookingSchema } from './schemas/booking.schema.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { mapPrismaError } from '../common/prisma-error.js';
+import type { Booking } from './bookings.data.js';
+import type {
+  CreateBookingDto, QueryBookingsDto, UpdateBookingDto,
+} from './schemas/booking.schema.js';
 
 @Injectable()
 export class BookingsService {
-  private items: Booking[] = [...bookings];
-  private nextId = 11;
+  constructor(private readonly prisma: PrismaService) {}
 
-  findAll(
-    room: RoomCode | undefined,
-    date: string | undefined,
-    page: number,
-    limit: number,
-  ) {
-    let filtered = this.items;
-
-    if (room) {
-      filtered = filtered.filter((item) => item.room === room);
-    }
-
-    if (date) {
-      filtered = filtered.filter((item) => item.date === date);
-    }
-
-    const start = (page - 1) * limit;
+  async findAll({ room, date, page, limit }: QueryBookingsDto) {
+    const where = {
+      ...(room ? { room } : {}),
+      ...(date ? { date: new Date(`${date}T00:00:00.000Z`) } : {}),
+    };
+    const [total, rows] = await this.prisma.$transaction([
+      this.prisma.booking.count({ where }),
+      this.prisma.booking.findMany({
+        where, skip: (page - 1) * limit, take: limit, orderBy: { id: 'asc' },
+      }),
+    ]);
     return {
-      data: filtered.slice(start, start + limit),
-      meta: {
-        page,
-        limit,
-        total: filtered.length,
-        totalPages: Math.ceil(filtered.length / limit),
-      },
+      data: rows.map((row) => this.toResponse(row)),
+      meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
     };
   }
 
-  search(keyword: string): Booking[] {
-    const k = keyword.toLowerCase();
-    return this.items.filter((item) => item.bookedBy.toLowerCase().includes(k));
-  }
-
-  findOne(id: number): Booking {
-    const item = this.items.find((b) => b.id === id);
-    if (!item) {
-      throw new NotFoundException(`ไม่พบการจองรหัส ${id}`);
-    }
-    return item;
-  }
-
-  create(input: Omit<Booking, 'id'>): Booking {
-    const newItem: Booking = { id: this.nextId++, ...input };
-    this.items.push(newItem);
-    return newItem;
-  }
-
-  update(id: number, changes: Partial<Omit<Booking, 'id'>>): Booking {
-    const item = this.findOne(id);
-    const validated = parseWithZod(CreateBookingSchema, {
-      room: changes.room ?? item.room,
-      bookedBy: changes.bookedBy ?? item.bookedBy,
-      date: changes.date ?? item.date,
-      startHour: changes.startHour ?? item.startHour,
-      hours: changes.hours ?? item.hours,
+  async search(keyword: string): Promise<Booking[]> {
+    const rows = await this.prisma.booking.findMany({
+      where: { bookedBy: { contains: keyword } }, orderBy: { id: 'asc' },
     });
-    Object.assign(item, validated);
-    return item;
+    return rows.map((row) => this.toResponse(row));
   }
 
-  remove(id: number): void {
-    const item = this.findOne(id);
-    this.items.splice(this.items.indexOf(item), 1);
+  async findOne(id: number): Promise<Booking> {
+    const row = await this.prisma.booking.findUnique({ where: { id } });
+    if (!row) throw new NotFoundException(`ไม่พบการจองรหัส ${id}`);
+    return this.toResponse(row);
+  }
+
+  async create(input: CreateBookingDto): Promise<Booking> {
+    try {
+      return this.toResponse(await this.prisma.booking.create({
+        data: { ...input, date: new Date(`${input.date}T00:00:00.000Z`) },
+      }));
+    } catch (error) { throw mapPrismaError(error, 'ไม่พบการจอง'); }
+  }
+
+  async update(id: number, changes: UpdateBookingDto): Promise<Booking> {
+    try {
+      const { date, ...fields } = changes;
+      return this.toResponse(await this.prisma.booking.update({
+        where: { id }, data: { ...fields, ...(date ? { date: new Date(`${date}T00:00:00.000Z`) } : {}) },
+      }));
+    } catch (error) { throw mapPrismaError(error, `ไม่พบการจองรหัส ${id}`); }
+  }
+
+  async remove(id: number): Promise<void> {
+    try { await this.prisma.booking.delete({ where: { id } }); }
+    catch (error) { throw mapPrismaError(error, `ไม่พบการจองรหัส ${id}`); }
+  }
+
+  private toResponse(row: {
+    id: number; room: string; bookingCode: string; bookedBy: string; date: Date;
+    startHour: number; hours: number;
+  }): Booking {
+    return {
+      id: row.id, room: row.room as Booking['room'], bookingCode: row.bookingCode, bookedBy: row.bookedBy,
+      date: row.date.toISOString().slice(0, 10), startHour: row.startHour, hours: row.hours,
+    };
   }
 }

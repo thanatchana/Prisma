@@ -31,13 +31,7 @@ export class MenusController {
   findAll(
     @Query(new ZodValidationPipe(QueryMenusSchema)) query: QueryMenusDto,
   ) {
-    return this.menusService.findAll(
-      query.category,
-      query.shop,
-      query.maxPrice,
-      query.page,
-      query.limit,
-    );
+    return this.menusService.findAll(query);
   }
 
   @Get('search')
@@ -67,7 +61,7 @@ export class MenusController {
 
   @Delete(':id')
   @HttpCode(204)
-  remove(@Param('id', ParseIntPipe) id: number): void {
-    this.menusService.remove(id);
+  async remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    await this.menusService.remove(id);
   }
 }

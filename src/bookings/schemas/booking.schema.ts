@@ -16,6 +16,7 @@ const DateSchema = z
 
 const BookingFields = {
   room: RoomCodeSchema,
+  bookingCode: z.string().trim().min(1).max(20),
   bookedBy: z.string().trim().min(1).max(80),
   date: DateSchema,
   startHour: z.number().int().min(8).max(18),

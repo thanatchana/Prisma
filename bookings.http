@@ -15,8 +15,22 @@ Content-Type: application/json
 
 {
   "room": "R401",
+  "bookingCode": "BK-0011",
   "bookedBy": "กิตติศักดิ์ ใจสู้",
   "date": "2026-12-11",
+  "startHour": 10,
+  "hours": 2
+}
+
+### [ข้อมูลซ้ำ] bookingCode มีผู้ใช้แล้ว (คาดหวัง 409)
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R401",
+  "bookingCode": "BK-0001",
+  "bookedBy": "ผู้ทดสอบ",
+  "date": "2026-12-12",
   "startHour": 10,
   "hours": 2
 }

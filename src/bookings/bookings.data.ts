@@ -2,6 +2,7 @@ export type RoomCode = 'R301' | 'R302' | 'R401' | 'R402';
 
 export type Booking = {
   id: number;
+  bookingCode?: string;
   room: RoomCode;
   bookedBy: string;
   date: string;

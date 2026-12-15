@@ -18,11 +18,31 @@ Content-Type: application/json
 
 {
   "name": "Logitech Rally Bar",
+  "assetCode": "EQ-0011",
   "category": "camera",
   "status": "available",
   "pricePerDay": 900,
   "year": 2567
 }
+
+### 5.1 ยืมอุปกรณ์ที่มี stock (คาดหวัง 200; stock ลดลงหนึ่ง)
+POST {{host}}/equipments/1/borrow
+
+### [ข้อมูลซ้ำ] assetCode มีผู้ใช้แล้ว (คาดหวัง 409)
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "อุปกรณ์ซ้ำ",
+  "assetCode": "EQ-0001",
+  "type": "camera",
+  "status": "available",
+  "pricePerDay": 100,
+  "year": 2567
+}
+
+### [stock เป็นศูนย์] ยืมอุปกรณ์ซ่อม (คาดหวัง 400)
+POST {{host}}/equipments/8/borrow
 
 ### 6. แก้ไขบางฟิลด์ของรหัส 2 (คาดหวัง 200)
 PATCH {{host}}/equipments/2
